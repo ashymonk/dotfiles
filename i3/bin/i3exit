@@ -10,23 +10,22 @@ lock() {
         import -window root $image
         convert $image -blur 10x10 $image
         convert $image -quality 11 $lockimage
-        i3lock -i $lockimage
-        rm $image $lockimage
+        i3lock -i "$lockimage"
+        lock_status=$?
+        rm "$image" "$lockimage"
+        return "$lock_status"
     fi
 }
 
 case "$1" in
-    lock)
-        lock
+    lock|suspend|hibernate)
+        lock || exit "$?"
+        if [ "$1" != lock ]; then
+            exec systemctl "$1"
+        fi
         ;;
     logout)
         i3-msg exit
-        ;;
-    suspend)
-        lock && systemctl suspend
-        ;;
-    hibernate)
-        lock && systemctl hibernate
         ;;
     reboot)
         systemctl reboot
